@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch the Button</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --accent-1: #6366f1;
+            --accent-2: #8b5cf6;
+            --accent-3: #a855f7;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-muted: rgba(255, 255, 255, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient background gradient */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(168, 85, 247, 0.05) 0%, transparent 60%);
+            animation: ambient-shift 20s ease-in-out infinite;
+        }
+
+        @keyframes ambient-shift {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(2%, 2%) rotate(1deg);
+            }
+
+            66% {
+                transform: translate(-1%, 1%) rotate(-1deg);
+            }
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* Refined particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            animation: float-up 20s linear infinite;
+        }
+
+        .particle::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: inherit;
+            filter: blur(1px);
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+
+            5% {
+                opacity: 1;
+                transform: translateY(95vh) scale(1);
+            }
+
+            95% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Header */
+        .header {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+
+        /* The scared button - refined */
+        #scared-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 18px 42px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: -0.01em;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow:
+                0 4px 24px -4px var(--accent-glow),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+                0 1px 0 rgba(255, 255, 255, 0.15) inset;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+            user-select: none;
+            animation: gradient-flow 4s ease infinite, subtle-float 3s ease-in-out infinite;
+        }
+
+        @keyframes gradient-flow {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes subtle-float {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%);
+            }
+
+            50% {
+                transform: translate(-50%, calc(-50% - 4px));
+            }
+        }
+
+        #scared-button:hover {
+            box-shadow:
+                0 8px 40px -4px var(--accent-glow),
+                0 0 0 1px rgba(255, 255, 255, 0.15) inset,
+                0 1px 0 rgba(255, 255, 255, 0.2) inset;
+            transform: translate(-50%, calc(-50% - 2px));
+        }
+
+        #scared-button.scared {
+            animation: shake 0.15s ease-in-out, gradient-flow 4s ease infinite;
+            background: linear-gradient(135deg, #ef4444 0%, #f97316 50%, #eab308 100%);
+            background-size: 200% 200%;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                rotate: 0deg;
+            }
+
+            20% {
+                rotate: -8deg;
+            }
+
+            40% {
+                rotate: 6deg;
+            }
+
+            60% {
+                rotate: -4deg;
+            }
+
+            80% {
+                rotate: 2deg;
+            }
+        }
+
+        #scared-button.running {
+            transition: left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Button face */
+        .face {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .normal-face {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eyes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .eye {
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        /* Scared face */
+        .scared-face {
+            display: none;
+            font-size: 1.1rem;
+            animation: scared-appear 0.2s ease;
+        }
+
+        @keyframes scared-appear {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        #scared-button.scared .scared-face {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #scared-button.scared .normal-face {
+            display: none;
+        }
+
+        /* Glass card counter */
+        .counter {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+            padding: 16px 32px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .counter p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .counter span {
+            color: var(--accent-2);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-left: 4px;
+        }
+
+        /* Success message - refined */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #059669 0%, var(--success) 100%);
+            padding: 48px 64px;
+            border-radius: 24px;
+            text-align: center;
+            z-index: 200;
+            box-shadow:
+                0 25px 80px -12px rgba(16, 185, 129, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .success-message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .success-message h2 {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .success-message p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.05rem;
+            font-weight: 400;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            top: -10px;
+            z-index: 150;
+            animation: confetti-fall 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            border-radius: 2px;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Subtle grid overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-bg"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="container">
+        <!-- Particles -->
+        <div class="particles" id="particles"></div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Catch the Button</h1>
+            <p>The button is afraid of your cursor... can you catch it?</p>
+        </div>
+
+        <!-- The scared button -->
+        <button id="scared-button">
+            <div class="face">
+                <span class="scared-face">😨 Run away!</span>
+                <span class="normal-face">
+                    <span class="eyes">
+                        <span class="eye"></span>
+                        <span class="eye"></span>
+                    </span>
+                    Click Here
+                </span>
+            </div>
+        </button>
+
+        <!-- Escape counter -->
+        <div class="counter">
+            <p>Times escaped<span id="escape-count">0</span></p>
+        </div>
+
+        <!-- Success message -->
+        <div class="success-message" id="success-message">
+            <h2>🎉 You caught me!</h2>
+            <p>You're faster than I thought!</p>
+        </div>
+    </div>
+
+    <script>
+        const button = document.getElementById('scared-button');
+        const escapeCountEl = document.getElementById('escape-count');
+        const successMessage = document.getElementById('success-message');
+        const particlesContainer = document.getElementById('particles');
+
+        let escapeCount = 0;
+        let isRunning = false;
+        const detectionRadius = 140;
+        const buttonPadding = 120;
+
+        // Create elegant particles
+        function createParticles() {
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 15) + 's';
+                particle.style.opacity = 0.1 + Math.random() * 0.2;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function getButtonCenter() {
+            const rect = button.getBoundingClientRect();
+            return {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2
+            };
+        }
+
+        function getDistance(x1, y1, x2, y2) {
+            return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        }
+
+        function getNewPosition(mouseX, mouseY) {
+            const buttonRect = button.getBoundingClientRect();
+            const buttonWidth = buttonRect.width;
+            const buttonHeight = buttonRect.height;
+
+            const maxX = window.innerWidth - buttonWidth - buttonPadding;
+            const maxY = window.innerHeight - buttonHeight - buttonPadding;
+            const minX = buttonPadding;
+            const minY = buttonPadding;
+
+            let newX, newY;
+            let attempts = 0;
+            const maxAttempts = 50;
+
+            do {
+                newX = minX + Math.random() * (maxX - minX);
+                newY = minY + Math.random() * (maxY - minY);
+                attempts++;
+            } while (
+                getDistance(mouseX, mouseY, newX + buttonWidth / 2, newY + buttonHeight / 2) < detectionRadius * 2.5 &&
+                attempts < maxAttempts
+            );
+
+            return { x: newX, y: newY };
+        }
+
+        function runAway(mouseX, mouseY) {
+            if (isRunning) return;
+            isRunning = true;
+
+            button.classList.add('scared');
+            button.classList.add('running');
+
+            const newPos = getNewPosition(mouseX, mouseY);
+
+            button.style.left = newPos.x + 'px';
+            button.style.top = newPos.y + 'px';
+            button.style.transform = 'translate(0, 0)';
+
+            escapeCount++;
+            escapeCountEl.textContent = escapeCount;
+
+            setTimeout(() => {
+                button.classList.remove('running');
+                button.classList.remove('scared');
+                isRunning = false;
+            }, 500);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const buttonCenter = getButtonCenter();
+            const distance = getDistance(e.clientX, e.clientY, buttonCenter.x, buttonCenter.y);
+
+            if (distance < detectionRadius) {
+                runAway(e.clientX, e.clientY);
+            }
+        });
+
+        button.addEventListener('click', () => {
+            successMessage.classList.add('show');
+            createConfetti();
+
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3500);
+        });
+
+        function createConfetti() {
+            const colors = ['#6366f1', '#8b5cf6', '#a855f7', '#10b981', '#f59e0b', '#ef4444'];
+
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (4 + Math.random() * 8) + 'px';
+                    confetti.style.height = (4 + Math.random() * 8) + 'px';
+                    confetti.style.animationDuration = (2.5 + Math.random() * 1.5) + 's';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 25);
+            }
+        }
+
+        createParticles();
+    </script>
+</body>
+
+</html>
